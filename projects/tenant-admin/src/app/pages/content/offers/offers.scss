@@ -1,0 +1,114 @@
+.offer-thumb-wrap {
+  width: 5.5rem;
+  height: 3.25rem;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.offer-title-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.offer-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.offer-title {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.offer-subtitle {
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+}
+
+.trending-pill {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(245, 104, 34, 0.14);
+  color: #e0530f;
+}
+
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+
+  &.category-hotel {
+    background: rgba(131, 35, 161, 0.12);
+    color: #8323a1;
+  }
+
+  &.category-flight {
+    background: rgba(2, 132, 199, 0.12);
+    color: #0284c7;
+  }
+
+  &.category-visa {
+    background: rgba(16, 185, 129, 0.12);
+    color: #059669;
+  }
+
+  &.category-booking {
+    background: rgba(245, 158, 11, 0.14);
+    color: #b45309;
+  }
+}
+
+.coupon-chip {
+  display: inline-block;
+  font-family: monospace;
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.375rem;
+  border: 1px dashed var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.muted-dash {
+  color: var(--fg-muted);
+}
+
+.offer-form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+
+  &.two-cols {
+    grid-template-columns: 1fr 1fr;
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &.align-center {
+    align-items: center;
+  }
+}
+
+.filter-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}

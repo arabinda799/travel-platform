@@ -1,0 +1,226 @@
+<lib-page-container
+  title="Offers Management"
+  subtitle="Manage promotional offers displayed across your mobile app and website"
+  [breadcrumbs]="[
+    { label: 'Dashboard', route: '/dashboard' },
+    { label: 'Content' },
+    { label: 'Offers' }
+  ]">
+
+  <div page-actions>
+    <lib-button
+      variant="primary"
+      icon="add"
+      (click)="openAddModal()">
+      Add New Offer
+    </lib-button>
+  </div>
+
+  <lib-data-table
+    [value]="filteredOffers()"
+    [columns]="columns()"
+    [totalRecords]="filteredOffers().length"
+    [loading]="loading()"
+    [checkbox]="true"
+    [(selection)]="selectedOffers"
+    [searchable]="true"
+    searchPlaceholder="Search offers by title, subtitle, coupon code, type..."
+    (search)="onSearch($event)">
+
+    <div table-actions class="table-actions-group">
+      <lib-button
+        variant="outline"
+        icon="tune"
+        [badge]="activeFilterCount() ? activeFilterCount() : ''"
+        (click)="filterVisible.set(true)">
+        Filters
+      </lib-button>
+    </div>
+
+    <div selection-actions class="selection-actions-group">
+      <lib-button
+        variant="outline-warning"
+        icon="sync"
+        (click)="openBulkStatusModal()">
+        Change Status
+      </lib-button>
+
+      <lib-button
+        variant="danger"
+        icon="delete"
+        (click)="confirmBulkDelete()">
+        Delete Selected ({{ selectedOffers().length }})
+      </lib-button>
+    </div>
+
+    <ng-template #imageTpl let-row>
+      <div class="offer-thumb-wrap">
+        <lib-thumb-image [src]="row.imageUrl" [alt]="row.title" fallbackIcon="local_offer" />
+      </div>
+    </ng-template>
+
+    <ng-template #titleTpl let-row>
+      <div class="offer-title-cell">
+        <div class="offer-title-row">
+          <span class="offer-title">{{ row.title }}</span>
+          @if (row.isTrending) {
+            <span class="trending-pill">Trending</span>
+          }
+        </div>
+        @if (row.subtitle) {
+          <span class="offer-subtitle">{{ row.subtitle }}</span>
+        }
+      </div>
+    </ng-template>
+
+    <ng-template #categoryTpl let-row>
+      <span class="category-chip category-{{ (row.category || 'HOTEL').toLowerCase() }}">
+        {{ row.category }}
+      </span>
+    </ng-template>
+
+    <ng-template #couponTpl let-row>
+      @if (row.couponCode) {
+        <span class="coupon-chip">{{ row.couponCode }}</span>
+      } @else {
+        <span class="muted-dash">—</span>
+      }
+    </ng-template>
+
+    <ng-template #statusTpl let-row>
+      <lib-status-badge [status]="row.status" />
+    </ng-template>
+
+    <ng-template #actionsTpl let-row>
+      <lib-table-action
+        (edit)="openEditModal(row)"
+        (delete)="confirmDelete(row)" />
+    </ng-template>
+  </lib-data-table>
+</lib-page-container>
+
+<!-- Filter Sidebar -->
+<lib-filter-sidebar
+  [(visible)]="filterVisible"
+  (apply)="applyFilters()"
+  (reset)="resetFilters()">
+  <div class="filter-fields">
+    <lib-select-field
+      label="Offer Type"
+      placeholder="All Types"
+      [options]="categoryOptions"
+      [value]="selectedCategoryFilter()"
+      (valueChange)="selectedCategoryFilter.set($event)"
+      [clearable]="true" />
+
+    <lib-select-field
+      label="Status"
+      placeholder="All Statuses"
+      [options]="statusOptions"
+      [value]="selectedStatusFilter()"
+      (valueChange)="selectedStatusFilter.set($event)"
+      [clearable]="true" />
+  </div>
+</lib-filter-sidebar>
+
+<!-- Add / Edit Offer Modal -->
+<lib-form-modal
+  [(visible)]="modalVisible"
+  [title]="isEditing() ? 'Edit Offer' : 'Add New Offer'"
+  [subtitle]="isEditing() ? 'Update promotional offer details and banner' : 'Create a promotional offer for your B2C app and website'"
+  [icon]="isEditing() ? 'edit' : 'local_offer'"
+  width="46rem"
+  [loading]="isSaving()"
+  submitLabel="Save Offer"
+  submitIcon="save"
+  (submitted)="onSaveOffer()">
+
+  <div class="offer-form-grid">
+    <div class="form-row two-cols">
+      <lib-text-field
+        label="Offer Title"
+        placeholder="e.g. Flat 20% Off"
+        [formControl]="form.controls.title"
+        [required]="true" />
+
+      <lib-select-field
+        label="Offer Type"
+        [options]="categoryOptions"
+        [formControl]="form.controls.category"
+        [required]="true" />
+    </div>
+
+    <div class="form-row">
+      <lib-text-field
+        label="Subtitle / Description"
+        placeholder="e.g. On luxury hotel stays across India"
+        [formControl]="form.controls.subtitle" />
+    </div>
+
+    <div class="form-row two-cols">
+      <lib-text-field
+        label="Coupon Code"
+        placeholder="e.g. STAY20"
+        [formControl]="form.controls.couponCode"
+        hint="Optional promo code displayed on the offer card" />
+
+      <lib-text-field
+        label="Valid Until"
+        placeholder="e.g. 31 Dec 2026"
+        [formControl]="form.controls.validUntil"
+        hint="Display validity text shown to customers" />
+    </div>
+
+    <div class="form-row two-cols">
+      <lib-file-upload-field
+        label="Offer Banner Image"
+        accept="image/*"
+        moduleName="offers"
+        moduleId="banners"
+        [formControl]="form.controls.imageUrl"
+        [fileName]="formImageFileName()"
+        (fileNameChange)="formImageFileName.set($event)"
+        hint="Recommended 16:9 promotional banner image" />
+
+      <lib-text-field
+        label="Sort Order"
+        type="number"
+        placeholder="1"
+        [formControl]="form.controls.sortOrder"
+        hint="Lower numbers appear first" />
+    </div>
+
+    <div class="form-row two-cols align-center">
+      <lib-select-field
+        label="Status"
+        [options]="statusOptions"
+        [formControl]="form.controls.status"
+        [required]="true" />
+
+      <lib-switch-field
+        label="Mark as Trending"
+        hint="Highlight this offer in trending sections"
+        [formControl]="form.controls.isTrending" />
+    </div>
+  </div>
+</lib-form-modal>
+
+<!-- Bulk Status Modal -->
+<lib-status-modal
+  [(visible)]="statusModalVisible"
+  [count]="selectedOffers().length"
+  [options]="[
+    { label: 'Active', value: 'Active', description: 'Show offer in app and website' },
+    { label: 'Inactive', value: 'Inactive', description: 'Hide offer from public view' }
+  ]"
+  (confirmed)="onBulkStatusConfirm($event)" />
+
+<!-- Confirm Delete Dialog -->
+<lib-confirm-dialog
+  [(visible)]="confirmDeleteVisible"
+  [title]="itemToDelete() ? 'Delete Offer' : 'Delete Selected Offers'"
+  [message]="itemToDelete()
+    ? 'Are you sure you want to delete &quot;' + itemToDelete()!.title + '&quot;?'
+    : 'Are you sure you want to delete ' + selectedOffers().length + ' selected offer(s)?'"
+  confirmLabel="Delete"
+  (confirmed)="onConfirmDelete()" />

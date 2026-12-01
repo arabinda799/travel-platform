@@ -206,6 +206,7 @@ export class App {
       ],
     },
     { label: 'Sliders', icon: 'view_carousel', route: '/content/sliders' },
+    { label: 'Offers', icon: 'local_offer', route: '/content/offers' },
     { label: 'Newsletter', icon: 'mail', route: '/content/newsletter' },
     { label: 'Query List', icon: 'contact_mail', route: '/content/queries' },
 

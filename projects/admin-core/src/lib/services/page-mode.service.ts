@@ -22,6 +22,7 @@ const DYNAMIC_ROUTE_PREFIXES = [
   '/content/pages',
   '/content/page-list',
   '/content/sliders',
+  '/content/offers',
   '/content/newsletter',
   '/content/contact-queries',
   '/content/menus',

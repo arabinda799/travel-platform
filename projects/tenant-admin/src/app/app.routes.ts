@@ -266,6 +266,13 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'offers',
+            loadComponent: () =>
+              import('./pages/content/offers/offers').then(
+                m => m.OffersComponent,
+              ),
+          },
+          {
             path: 'newsletter',
             loadComponent: () =>
               import('./pages/content/newsletter/newsletter').then(
