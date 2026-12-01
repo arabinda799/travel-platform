@@ -105,6 +105,23 @@ export class App {
         document.title = `${name} | Tenant Admin`;
       }
     });
+
+    // Dynamically apply tenant brand colors to admin panel buttons, menus, tabs, and icons
+    effect(() => {
+      const s = this.settings();
+      const primary = s.primaryColor?.trim();
+      const secondary = s.secondaryColor?.trim();
+      const root = document.documentElement.style;
+      if (primary && /^#[0-9a-fA-F]{3,8}$/.test(primary)) {
+        root.setProperty('--accent', primary);
+        root.setProperty('--accent-hover', `color-mix(in srgb, ${primary} 85%, black)`);
+        root.setProperty('--accent-soft', `color-mix(in srgb, ${primary} 12%, transparent)`);
+        root.setProperty('--p-primary-color', primary);
+        root.setProperty('--p-primary-hover-color', `color-mix(in srgb, ${primary} 85%, black)`);
+        const gradEnd = secondary && /^#[0-9a-fA-F]{3,8}$/.test(secondary) ? secondary : primary;
+        root.setProperty('--gradient', `linear-gradient(135deg, ${primary} 0%, ${gradEnd} 100%)`);
+      }
+    });
   }
 
   readonly navItems: NavItem[] = [
