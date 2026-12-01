@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DoCheck, inject,
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { FormFieldComponent } from '../form-field/form-field';
 import { MediaUploadService } from '../../../services/media-upload.service';
+import { ImagePreviewService } from '../../../services/image-preview.service';
 
 let nextId = 0;
 
@@ -17,7 +18,15 @@ export class FileUploadFieldComponent implements ControlValueAccessor, OnInit, D
   private readonly injector = inject(Injector);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly mediaUploadService = inject(MediaUploadService);
+  private readonly imagePreview = inject(ImagePreviewService);
   ngControl: NgControl | null = null;
+
+  openPreview(event: Event): void {
+    const url = this.previewUrl();
+    if (!url) return;
+    event.stopPropagation();
+    this.imagePreview.open(url, this.fileName() || this.label() || 'Image Preview');
+  }
 
   readonly inputId = input<string>(`lib-file-${++nextId}`);
   readonly label = input<string>('');

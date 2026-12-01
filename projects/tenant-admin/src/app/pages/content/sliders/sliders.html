@@ -78,7 +78,7 @@
           <div class="slider-badges-row">
             @for (b of row.badges; track b.text) {
               <span class="badge-mini">
-                <span class="icon">{{ b.icon || 'star' }}</span>
+                <span class="icon">{{ normalizeBadgeIcon(b.icon) }}</span>
                 {{ b.text }}
               </span>
             }

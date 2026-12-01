@@ -44,7 +44,13 @@
 
     @if (previewUrl()) {
       <div class="file-preview-wrapper">
-        <img [src]="previewUrl()" [alt]="fileName() || 'Uploaded image preview'" class="file-preview-img" />
+        <img
+          [src]="previewUrl()"
+          [alt]="fileName() || 'Uploaded image preview'"
+          class="file-preview-img"
+          style="cursor: zoom-in;"
+          title="Click to view full image"
+          (click)="openPreview($event)" />
       </div>
     }
   </div>

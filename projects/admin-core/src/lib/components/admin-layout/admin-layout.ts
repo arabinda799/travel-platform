@@ -4,13 +4,14 @@ import { ToastModule } from 'primeng/toast';
 import { HeaderComponent } from './header/header';
 import { SidebarComponent } from './sidebar/sidebar';
 import { FooterComponent } from './footer/footer';
+import { ImagePreviewOverlayComponent } from '../image-preview-overlay/image-preview-overlay';
 import { NavItem } from '../../interfaces/nav-item';
 import { AuthService } from '../../services/auth.service';
 import { PageModeService } from '../../services/page-mode.service';
 
 @Component({
   selector: 'lib-admin-layout',
-  imports: [ToastModule, HeaderComponent, SidebarComponent, FooterComponent],
+  imports: [ToastModule, HeaderComponent, SidebarComponent, FooterComponent, ImagePreviewOverlayComponent],
   templateUrl: './admin-layout.html',
   styleUrl: './admin-layout.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,0 +1,35 @@
+@if (visible()) {
+  <div
+    class="img-overlay-backdrop"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="title() || 'Image preview'"
+    (click)="close()">
+    <div class="img-overlay-container" (click)="$event.stopPropagation()">
+      <div class="img-overlay-toolbar">
+        <span class="img-overlay-title">{{ title() || 'Image Preview' }}</span>
+        <div class="img-overlay-actions">
+          <button
+            type="button"
+            class="img-overlay-btn"
+            title="Open in new tab"
+            aria-label="Open in new tab"
+            (click)="openInNewTab($event)">
+            <span class="icon">open_in_new</span>
+          </button>
+          <button
+            type="button"
+            class="img-overlay-btn img-overlay-close"
+            title="Close (Esc)"
+            aria-label="Close"
+            (click)="close()">
+            <span class="icon">close</span>
+          </button>
+        </div>
+      </div>
+      <div class="img-overlay-body">
+        <img [src]="src()" [alt]="title() || 'Preview'" class="img-overlay-img" />
+      </div>
+    </div>
+  </div>
+}

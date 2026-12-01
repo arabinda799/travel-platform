@@ -116,6 +116,16 @@ export class SlidersComponent implements OnInit {
 
   readonly statusOptions = STATUS_OPTIONS;
 
+  normalizeBadgeIcon(icon?: string): string {
+    if (!icon) return 'star';
+    const cleaned = icon
+      .trim()
+      .toLowerCase()
+      .replace(/_(outlined|rounded|sharp|two_tone)$/i, '');
+    if (cleaned === 'star_border') return 'star';
+    return cleaned || 'star';
+  }
+
   readonly columns = computed<TableColumn[]>(() => [
     { field: 'imageUrl', header: 'Slider Image', width: '8rem', bodyTemplate: this.imageTpl() },
     { field: 'mainTitle', header: 'Title & Headline', width: '24rem', sortable: true, bodyTemplate: this.titleTpl() },

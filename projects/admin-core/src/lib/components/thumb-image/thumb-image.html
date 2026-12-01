@@ -8,6 +8,9 @@
     loading="lazy"
     class="thumb-img"
     [class.is-loaded]="state() === 'loaded'"
+    [style.cursor]="previewable() ? 'zoom-in' : 'default'"
+    [title]="previewable() ? 'Click to view full image' : ''"
+    (click)="openPreview($event)"
     (load)="onLoad()"
     (error)="onError()" />
 } @else {

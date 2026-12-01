@@ -71,7 +71,9 @@ export * from './lib/services/auth.service';
 export * from './lib/services/health.service';
 export * from './lib/services/page-mode.service';
 export * from './lib/services/media-upload.service';
+export * from './lib/services/image-preview.service';
 export * from './lib/services/hotel-autocomplete.service';
+export * from './lib/components/image-preview-overlay/image-preview-overlay';
 
 // HTTP Interceptors
 export * from './lib/interceptors/auth.interceptor';
