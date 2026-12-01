@@ -1,6 +1,7 @@
-import { Injectable, computed, signal, inject } from '@angular/core';
+import { Injectable, PLATFORM_ID, computed, signal, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Observable, of, tap, catchError, take } from 'rxjs';
-import { ApiService } from 'admin-core';
+import { ApiService, AuthService } from 'admin-core';
 
 export interface CompanySettingsData {
   // Company Info
@@ -172,20 +173,24 @@ export const INITIAL_COMPANY_SETTINGS: CompanySettingsData = {
 @Injectable({ providedIn: 'root' })
 export class CompanySettingsService {
   private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly _settings = signal<CompanySettingsData>(INITIAL_COMPANY_SETTINGS);
   private readonly _loading = signal(false);
   private readonly _loadFailed = signal(false);
+  private readonly _resolvedTenantId = signal<string | null>(null);
 
   readonly settings = this._settings.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly loadFailed = this._loadFailed.asReadonly();
+  readonly resolvedTenantId = this._resolvedTenantId.asReadonly();
 
   readonly maintenanceMode = computed(
     () => this._loadFailed() || Boolean(this._settings().maintenanceMode),
   );
   readonly maintenanceMsg = computed(() => {
     if (this._loadFailed()) {
-      return 'Unable to connect to tenant services. Please check back shortly.';
+      return 'This domain is not configured or tenant services are temporarily unavailable. Please check back shortly.';
     }
     return (
       this._settings().maintenanceMsg ||
@@ -195,10 +200,53 @@ export class CompanySettingsService {
 
   load(): Observable<CompanySettingsData> {
     this._loading.set(true);
-    return this.api.get<any>('/tenant/settings').pipe(
-      tap(backendConfig => {
-        const raw = backendConfig?.data ?? backendConfig;
-        const merged = { ...INITIAL_COMPANY_SETTINGS, ...(raw || {}) };
+
+    if (this.auth.isAuthenticated()) {
+      return this.api.get<any>('/tenant/settings').pipe(
+        tap(backendConfig => {
+          const raw = backendConfig?.data ?? backendConfig;
+          const merged = { ...INITIAL_COMPANY_SETTINGS, ...(raw || {}) };
+          this._settings.set(merged);
+          this._loading.set(false);
+          this._loadFailed.set(false);
+        }),
+        catchError(() => {
+          this._loading.set(false);
+          this._loadFailed.set(true);
+          return of(this._settings());
+        }),
+      );
+    }
+
+    const hostname = isPlatformBrowser(this.platformId) ? window.location.hostname : '';
+    const params: Record<string, string> = hostname ? { domain: hostname } : {};
+
+    return this.api.get<any>('/tenant/settings/public', params).pipe(
+      tap(publicConfig => {
+        const raw = publicConfig?.data ?? publicConfig;
+        const tenant = raw?.tenant || {};
+        const branding = raw?.branding || {};
+        const logos = raw?.logos || branding.logos || branding.web?.logos || {};
+        const colors = branding.colors || branding.web?.colors || {};
+        const maintenance = raw?.maintenance || {};
+
+        if (tenant.id) {
+          this._resolvedTenantId.set(tenant.id);
+        }
+
+        const merged: CompanySettingsData = {
+          ...INITIAL_COMPANY_SETTINGS,
+          companyName: tenant.companyName || INITIAL_COMPANY_SETTINGS.companyName,
+          logos,
+          primaryColor: colors.primary || INITIAL_COMPANY_SETTINGS.primaryColor,
+          secondaryColor: colors.secondary || INITIAL_COMPANY_SETTINGS.secondaryColor,
+          accentColor: colors.accent || INITIAL_COMPANY_SETTINGS.accentColor,
+          backgroundColor: colors.background || INITIAL_COMPANY_SETTINGS.backgroundColor,
+          textColor: colors.text || INITIAL_COMPANY_SETTINGS.textColor,
+          maintenanceMode: Boolean(maintenance.enabled),
+          maintenanceMsg: maintenance.message || INITIAL_COMPANY_SETTINGS.maintenanceMsg,
+        };
+
         this._settings.set(merged);
         this._loading.set(false);
         this._loadFailed.set(false);

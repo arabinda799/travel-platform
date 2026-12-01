@@ -90,8 +90,11 @@ export class LoginComponent {
     this.error.set('');
 
     const { email, password, rememberMe } = this.form.getRawValue();
+    const tenantId = this.settingsService.resolvedTenantId();
+    const payload: Record<string, any> = { email, password };
+    if (tenantId) payload['tenantId'] = tenantId;
 
-    this.api.post<any>('/tenant/auth/login', { email, password }).subscribe({
+    this.api.post<any>('/tenant/auth/login', payload).subscribe({
       next: (res) => {
         const user = {
           id: res.user.id,
@@ -102,6 +105,7 @@ export class LoginComponent {
           refreshToken: res.refreshToken,
         };
         this.authService.login(user, res.accessToken, rememberMe ?? false);
+        this.settingsService.load().subscribe();
         this.router.navigate(['/dashboard']);
       },
       error: (err) => {
